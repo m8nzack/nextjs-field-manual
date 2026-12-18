@@ -4444,7 +4444,7 @@ const projectStructureMarkdown = [
   "The App Router folder and its special file conventions are understood by Next.js. Most other folders are organizational conventions, not mandatory framework folders. You do not need to create every folder in every project; add one when it gives a real responsibility a clear home.",
   "",
   "Keep application-wide shared code in the shared folders. When code belongs to one product feature, group it inside that feature instead; Topic 05 covers feature-folder boundaries and cohesion."
-].join("\n");
+].join("\n").replace(/^~~~(.*)$/gm, (_, lang) => fence + lang);
 
 const componentArchitectureMarkdown = [
   "# Component architecture and feature boundaries",
@@ -4591,6 +4591,9 @@ refs[4] = [{
   md: componentArchitectureMarkdown
 }];
 
+refs[7][0].md = refs[7][0].md.replace("# Topic 08 — Forms and Validation: Complete Reference Guide", "# Topic 10 — Forms and Validation: Complete Reference Guide");
+refs[9][0].md = refs[9][0].md.replace("# Topic 10 — Configuration and Environment Variables", "# Topic 13 — Configuration and Environment Variables");
+
 const stateMarkdown = refs[6][0].md;
 const stateSections = numberedSections(stateMarkdown);
 if (!stateSections.find(p => p.number === 11)) throw new Error("State management section 11 was not found");
@@ -4660,6 +4663,8 @@ if (!parallelDoc.md.includes("useSuspenseQueries")) {
 if (!parallelDoc.md.includes("Promise.all")) {
   parallelDoc.md += "\n\n## Parallel server requests with Promise.all\n\nFor independent server-side requests in an async Server Component or server function, start them together with Promise.all. Await sequentially only when the second request genuinely depends on the first result.\n\n~~~ts\nconst [user, projects] = await Promise.all([\n  getUser(userId),\n  getProjects(userId),\n]);\n~~~";
 }
+
+parallelDoc.md = parallelDoc.md.replace(/^~~~(.*)$/gm, (_, lang) => fence + lang);
 
 const testingGuide = splitMd(document.getElementById("md-15").textContent);
 const workflowGuide = splitMd(md16Element.textContent);
