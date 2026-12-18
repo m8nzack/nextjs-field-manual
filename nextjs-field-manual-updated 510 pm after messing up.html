@@ -4294,7 +4294,6 @@ function splitMd(src){
   return docs.map(d => ({title:d.title, file:"", md:d.lines.join("\n")}));
 }
 const layoutSourceDocs = splitMd(document.getElementById("md-02").textContent);
-const layoutOnlyDocs = layoutSourceDocs.filter(d => !/^(8|9)\./.test(d.title));
 const serverClientDocs = layoutSourceDocs.filter(d => /^(8|9)\./.test(d.title));
 function pairGuideDocs(docs) {
   const paired = [];
@@ -4306,6 +4305,10 @@ function pairGuideDocs(docs) {
   }
   return paired;
 }
+const layoutOnlyDocs = [
+  ...pairGuideDocs(layoutSourceDocs.filter(d => /^[1-7]\./.test(d.title))),
+  ...pairGuideDocs(layoutSourceDocs.filter(d => /^(1[0-9]|2[0-5])\./.test(d.title)))
+];
 const testingGuide = splitMd(document.getElementById("md-15").textContent);
 const workflowGuide = splitMd(document.getElementById("md-16").textContent);
 
@@ -4314,7 +4317,7 @@ const topicGuideMap = [
   refs[0] || [],                                      // 0  Project planning and architecture
   refs[1] || [],                                      // 1  Assets and static files
   refs[2] || [],                                      // 2  Project structure
-  pairGuideDocs(layoutOnlyDocs),                      // 3  Layouts and pages (#md-02, excluding sections 8-9)
+  layoutOnlyDocs,                                     // 3  Layouts and pages (#md-02, excluding sections 8-9)
   refs[4] || [],                                      // 4  Components and architecture
   serverClientDocs,                                   // 5  Server vs Client Components (#md-02 sections 8-9)
   refs[6] || [],                                      // 6  Data fetching
