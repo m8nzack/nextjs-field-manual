@@ -4375,7 +4375,7 @@ render();
  '<section class="reader" aria-label="Focused guide reader"><header class="reader-top"><div class="reader-top-left"><button class="quiet-btn" data-home>← Overview</button><div><div class="reader-kicker">FIELD MANUAL / REFERENCE</div><div class="reader-title" data-reader-title></div></div></div><div class="reader-top-right"><button class="reader-btn" data-focus>Focus</button><button class="reader-btn" data-mode>Paged view</button><button class="reader-btn" data-reader-search>⌕</button></div></header><aside class="reader-rail scroll-clean"><p class="rail-label">In this topic</p><nav class="sub-list" data-sub-list></nav></aside><main class="reader-content scroll-clean" data-reader-content></main><footer class="reader-bottom"><span class="sub-progress" data-sub-progress></span><div class="bottom-actions"><button class="reader-btn" data-sub-prev>← Previous</button><button class="reader-btn primary" data-sub-next>Next subsection →</button></div></footer></section>'+
  '<div class="search-overlay" data-search-overlay role="dialog" aria-modal="true" aria-label="Search topics and subsections"><div class="search-box"><input class="search-input" data-search-input placeholder="Search all topics and subsections…" autocomplete="off"><div class="search-results scroll-clean" data-search-results></div></div></div>';
  document.body.append(app);
- const $=(q,r=app)=>r.querySelector(q), $=(q,r=app)=>Array.from(r.querySelectorAll(q));
+ const $=(q,r=app)=>r.querySelector(q), $$=(q,r=app)=>Array.from(r.querySelectorAll(q));
  const topicsData=topics;
  const topicHost=$('#topics');
  const topicNodes=Array.from(topicHost.querySelectorAll(':scope > .topic'));
