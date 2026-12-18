@@ -142,6 +142,11 @@ body,.topic,.rail,.doc,.docbody,.chip,.learn,.command-panel{transition:backgroun
 @media(max-width:900px){.rail{display:block;position:relative;max-height:none;padding:22px 0}.rail ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px}.rail ol::before{display:none}.wrap{gap:18px}.mini-toc{top:0}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+/* Native details-content interpolation in modern Chromium; older browsers retain a graceful fade. */
+@supports selector(details::details-content){.doc::details-content{display:block;block-size:0;overflow:clip;transition:block-size .3s ease,content-visibility .3s allow-discrete}.doc[open]::details-content{block-size:auto}}
+.rail a{transition:color .2s,transform .2s}.rail a.on{transform:translateX(2px)}
+.search-hit{background:color-mix(in srgb,var(--signal) 22%,transparent);border-radius:5px;transition:background .3s}
 </style>
 </head>
 <body>
