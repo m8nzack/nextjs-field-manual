@@ -4396,6 +4396,7 @@ function replaceRawSection(source, heading, nextHeading, replacement) {
 }
 
 /* Re-home the source material using named guides; no positional shifting. */
+// Keep literal HTML closing tags inside JavaScript data escaped as <\/script> and <\/body> for Live Server.
 const originalPlan = planningGuide[0].md;
 const fence = String.fromCharCode(96).repeat(3);
 const backendMarkdown = backendGuide[0].md;
