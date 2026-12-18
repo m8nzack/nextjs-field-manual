@@ -4380,7 +4380,7 @@ render();
  const topicHost=$('#topics');
  const topicNodes=Array.from(topicHost.querySelectorAll(':scope > .topic'));
  const total=topicsData.length;
- let active=0,filter='all',visible=topicsData.map((_,i)=>i),pages=[],pageIndex=0,full=false,searchItems=[],searchIndex=0,dragX=null;
+ let active=0,filter='all',visible=topicsData.map((_,i)=>i),pages=[],topicPages=[],pageIndex=0,full=false,searchItems=[],searchIndex=0,dragX=null;
  const reader=$('.reader-content'),subList=$('[data-sub-list]');
  const oldBackdrop=document.getElementById('commandBackdrop');if(oldBackdrop)oldBackdrop.remove();
  const oldWrap=Array.from(document.querySelectorAll('body>.wrap'));oldWrap.forEach(w=>{w.style.display='none';});
@@ -4441,7 +4441,7 @@ render();
   active=Math.max(0,Math.min(total-1,i));app.classList.add('reader-open');app.classList.remove('focus-reader');
   const topic=topicNodes[active];topicNodes.forEach((t,k)=>{t.classList.toggle('current',k===active);t.style.display=k===active?'block':'none';});
   $('[data-reader-title]').textContent=String(active+1).padStart(2,'0')+' / '+topicsData[active].n;
-  pages=buildPages(topic);pageIndex=0;full=false;reader.classList.remove('full-chapter');$('[data-mode]').textContent='Full chapter';
+  pages=topicPages[active]||[];pageIndex=0;full=false;reader.classList.remove('full-chapter');$('[data-mode]').textContent='Full chapter';
   subList.innerHTML=pages.map((p,k)=>'<button class="sub-link" data-page-index="'+k+'"><span>'+String(k+1).padStart(2,'0')+'</span><span>'+escapeText(p.title)+'</span></button>').join('');
   setPage(Number.isInteger(sub)?sub:0);renderDeck();
  }
@@ -4492,9 +4492,9 @@ render();
  document.addEventListener('click',e=>{
   const learn=e.target.closest('[data-learn]');if(learn&&app.contains(learn)){e.preventDefault();e.stopImmediatePropagation();toggleLearn(Number(learn.dataset.learn));return;}
   const chip=e.target.closest('.chip');if(chip&&app.contains(chip)){e.preventDefault();e.stopImmediatePropagation();const phrase=chip.textContent.trim().toLowerCase();const idx=pages.findIndex(p=>p.title.toLowerCase().includes(phrase)||p.el.textContent.toLowerCase().includes(phrase));if(idx>=0)setPage(idx);else{const pop=document.createElement('div');pop.className='spot-pop';pop.innerHTML='<button aria-label="Close">×</button><strong>'+escapeText(chip.textContent.trim())+'</strong><br>Topic tag · search this concept in the manual for its full explanation.';app.append(pop);const r=chip.getBoundingClientRect();pop.style.left=Math.max(12,Math.min(innerWidth-300,r.left))+'px';pop.style.top=Math.max(12,Math.min(innerHeight-100,r.bottom+8))+'px';pop.querySelector('button').onclick=()=>pop.remove();setTimeout(()=>pop.remove(),4000);}}
- });
- // Convert legacy callouts into icon + one block-flow prose wrapper.
- $('.callout p').forEach(makeCallout);
+ },true);
+ // Prepare every topic once so search can index all subsections and reopening never nests pages.
+ topicPages=topicNodes.map(buildPages);
  renderDeck();
  // Initialize deck and reader source without modifying the original data scripts.
 })();
