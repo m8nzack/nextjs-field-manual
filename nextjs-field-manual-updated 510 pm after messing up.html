@@ -4416,8 +4416,10 @@ render();
    doc.open=true;const body=doc.querySelector('.docbody');if(!body)return;
    body.querySelectorAll('.mini-toc,.doc-progress').forEach(n=>n.remove());
    body.querySelectorAll('p.callout').forEach(makeCallout);
+   const summary=doc.querySelector('summary')?.cloneNode(true);summary?.querySelector('small')?.remove();
+   const docTitle=summary?.textContent.trim()||'Reference guide';
    const nodes=Array.from(body.childNodes).filter(n=>!(n.nodeType===1&&n.matches('.mini-toc,.doc-progress')));
-   let group=[],title=doc.querySelector('summary')?.textContent.trim()||'Reference guide';
+   let group=[],title=docTitle;
    const flush=()=>{if(!group.length)return;const page=document.createElement('section');page.className='subsection-page';page.dataset.page=result.length;page.dataset.title=title;group.forEach(n=>page.append(n));result.push({el:page,title,doc});group=[];};
    nodes.forEach(n=>{
     if(n.nodeType===1&&/^H[3-6]$/.test(n.tagName)){flush();title=n.textContent.trim()||title;}
@@ -4425,6 +4427,7 @@ render();
    });flush();
    if(!result.some(p=>p.doc===doc)){const page=document.createElement('section');page.className='subsection-page';page.dataset.page=result.length;page.dataset.title=title;result.push({el:page,title,doc});}
    result.filter(p=>p.doc===doc).forEach(p=>body.append(p.el));
+   const firstPage=result.find(p=>p.doc===doc);if(firstPage){const guideTitle=document.createElement('h3');guideTitle.className='guide-doc-title';guideTitle.textContent=docTitle;firstPage.el.prepend(guideTitle);}
   });
   return result;
  }
