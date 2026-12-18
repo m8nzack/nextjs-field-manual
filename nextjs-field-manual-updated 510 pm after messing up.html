@@ -298,7 +298,7 @@ body>.wrap,body>footer{display:none!important}body.spatial-manual-active>.hero{d
 #manualApp .progress-row{margin:0 0 18px}
 #manualApp .deck-wrap{height:clamp(270px,58vh,540px);min-height:270px;max-height:100%;overflow:hidden;contain:paint;mask-image:linear-gradient(to right,transparent 0%,black 12%,black 88%,transparent 100%);-webkit-mask-image:linear-gradient(to right,transparent 0%,black 12%,black 88%,transparent 100%)}
 #manualApp .deck{overflow:visible}
-#manualApp .topic-card{transform:translate(-50%,-50%) translate3d(var(--x,0px),var(--y,0px),var(--tz,0px)) rotateX(var(--rx,0deg)) rotateY(var(--rotate,0deg)) scale(var(--scale,1));transition:opacity .24s ease,filter .24s ease,border-color .3s,box-shadow .3s;will-change:transform,opacity,filter}
+#manualApp .topic-card{transform:translate(-50%,-50%) translate3d(var(--x,0px),var(--y,0px),var(--tz,0px)) rotateX(var(--rx,0deg)) rotateY(calc(var(--rotate,0deg) + var(--cursor-ry,0deg))) scale(var(--scale,1));transition:opacity .24s ease,filter .24s ease,border-color .3s,box-shadow .3s;will-change:transform,opacity,filter}
 #manualApp .card-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;overflow-wrap:normal;word-break:normal;text-wrap:balance;max-width:100%}
 #manualApp .topic-card:not(.active) .card-desc{opacity:.25}
 #manualApp .deck-auto{height:37px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:10px var(--mono);cursor:pointer;white-space:nowrap}
