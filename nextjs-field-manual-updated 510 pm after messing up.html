@@ -4541,7 +4541,7 @@ const newBackendMarkdown = backendPrefix
 refs[5] = [{
   title: "Backend and APIs — Complete Reference Guide",
   file: "Next.js App Router · Supabase · PostgreSQL · Zod · Webhooks",
-  md: newBackendMarkdown
+  md: newBackendMarkdown.replace(/## Final mental model[\\s\\S]*$/, "## Final mental model\\n\\n- HTTP is how clients and servers communicate.\\n- Route Handlers expose HTTP endpoints.\\n- Server Actions expose server-side operations to your Next.js UI.\\n- Validation checks whether input has an acceptable shape and value.\\n- Services organize application and business operations.\\n- Supabase/PostgreSQL persist data and execute queries and functions.\\n- Webhooks receive verified event notifications from external services.\\n- Idempotency makes retries and duplicate delivery safe.\\n\\nAuthentication, authorization, sessions, cookies and RLS are covered in Topic 11.")
 }];
 
 const authMarkdown = [
@@ -4561,6 +4561,8 @@ const securityHeadersGuide = (refs[10] || []).find(d => d.title === "Security he
 if (!securityHeadersGuide) throw new Error("Security headers guide was not found in next.config.ts references");
 const nextConfigGuide = (refs[10] || []).find(d => d.title === "Next.js configuration");
 if (!nextConfigGuide) throw new Error("Next.js configuration guide was not found");
+const basicConfig = (nextConfigGuide.blocks || []).find(b => b.h === "Basic configuration");
+if (basicConfig) basicConfig.code = basicConfig.code.replace('hostname: "images.unsplash.com",', 'hostname: "images.unsplash.com",\n        pathname: "/**",');
 const headerOption = (nextConfigGuide.blocks || []).find(b => b.table);
 const headerRow = headerOption && headerOption.table.rows.find(row => String(row[0]).includes("headers"));
 if (headerRow) headerRow[1] = "Security headers are covered in Topic 11; see the Security headers guide.";
