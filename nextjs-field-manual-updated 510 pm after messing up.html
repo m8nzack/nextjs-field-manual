@@ -117,6 +117,31 @@ footer{color:var(--muted);font-size:14px;padding:0 0 48px}
   html{scroll-behavior:auto}
   .tree div{animation:none;opacity:1;transform:none}
 }
+
+/* Interactive manual upgrade */
+:root{--surface:#fff;--surface-2:#f7f8fb;--shadow:0 18px 48px rgba(16,24,40,.08);--reading:var(--cobalt)}
+:root[data-theme="dark"]{--paper:#0c1220;--white:#151e30;--ink:#edf1fa;--muted:#a3aec2;--line:#29354b;--tint:#202d58;--surface:#151e30;--surface-2:#1b2740;--deep:#101a36;color-scheme:dark}
+body,.topic,.rail,.doc,.docbody,.chip,.learn,.command-panel{transition:background-color .25s,color .25s,border-color .25s}
+.topic{border-radius:18px;transition:transform .22s,border-color .22s}
+.topic:hover{transform:translateY(-2px)}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:12px 0;overflow:hidden;box-shadow:0 4px 18px rgba(16,24,40,.035)}
+.doc summary{padding:15px 18px;cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;font-weight:600}
+.doc summary::-webkit-details-marker{display:none}.doc summary:after{content:"+";margin-left:auto;color:var(--cobalt);font:600 22px var(--body);transition:transform .2s}.doc[open] summary:after{content:"−"}
+.docbody{padding:0 18px 20px;overflow:visible}
+.docbody.md{display:block;animation:docIn .28s ease both}@keyframes docIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.rail-tools{display:grid;gap:10px;margin:0 0 18px}.manual-search-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--muted);cursor:pointer;font:500 13px var(--body)}.manual-search-trigger kbd{font:11px var(--mono);border:1px solid var(--line);border-radius:5px;padding:2px 5px}
+.progress-track{height:5px;background:var(--line);border-radius:9px;overflow:hidden;margin:-12px 0 18px}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--cobalt),#7886ff);border-radius:9px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.rail-actions{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}.filter-pill,.rail-action{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 9px;font:500 12px var(--body);cursor:pointer}.filter-pill.active{background:var(--tint);border-color:var(--cobalt);color:var(--cobalt)}.rail-action{border-radius:8px}
+.focus-mode .wrap{grid-template-columns:1fr}.focus-mode .rail{display:none}.focus-mode .topic{max-width:900px;margin-inline:auto}.theme-toggle{font-size:12px}
+.command-backdrop{position:fixed;inset:0;background:rgba(8,13,27,.58);backdrop-filter:blur(7px);z-index:1000;display:none;align-items:flex-start;justify-content:center;padding:12vh 18px 24px}.command-backdrop.open{display:flex;animation:fade .16s ease}@keyframes fade{from{opacity:0}to{opacity:1}}.command-panel{width:min(650px,100%);max-height:72vh;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 100px rgba(0,0,0,.28);overflow:hidden}.command-input{width:100%;padding:20px 22px;border:0;border-bottom:1px solid var(--line);outline:0;background:transparent;color:var(--ink);font:500 17px var(--body)}.command-results{padding:8px;max-height:55vh;overflow:auto}.command-result{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;font:500 14px var(--body)}.command-result small{display:block;color:var(--muted);font-size:12px;font-weight:400}.command-result[aria-selected="true"],.command-result:hover{background:var(--tint);color:var(--cobalt)}.command-empty{padding:22px;color:var(--muted);font-size:14px}
+.doc-progress{height:3px;background:var(--line);position:sticky;top:0;z-index:4;margin:0 -18px 12px}.doc-progress span{display:block;height:100%;width:0;background:var(--cobalt)}.mini-toc{position:sticky;top:3px;z-index:3;display:flex;gap:6px;overflow:auto;padding:8px 0 10px;margin:0 0 12px;background:var(--surface);scrollbar-width:thin}.mini-toc a{flex:none;text-decoration:none;border:1px solid var(--line);color:var(--muted);background:var(--surface-2);border-radius:999px;padding:5px 9px;font:500 11px var(--mono);white-space:nowrap}.mini-toc a.active{background:var(--tint);border-color:var(--cobalt);color:var(--cobalt)}.docbody h4,.docbody h5{scroll-margin-top:100px}
+.topic-pager{display:flex;justify-content:space-between;gap:12px;margin:30px 0 0;padding-top:18px;border-top:1px solid var(--line)}.topic-pager button{max-width:48%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px 13px;cursor:pointer;text-align:left;font:500 13px var(--body);transition:transform .2s,border-color .2s}.topic-pager button:last-child{text-align:right}.topic-pager button:hover{transform:translateY(-2px);border-color:var(--cobalt)}.topic-pager small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.callout{display:flex;gap:11px;align-items:flex-start;padding:13px 15px;margin:14px 0;border-left:3px solid var(--cobalt);border-radius:0 10px 10px 0;background:var(--tint);color:var(--ink)}.callout.amber{border-color:var(--signal);background:color-mix(in srgb,var(--signal) 13%,var(--surface))}.callout .callout-icon{font-size:17px;line-height:1.5}.callout p{margin:0}
+.codeblock{border:1px solid #29354b;border-radius:12px;overflow:hidden;background:var(--ink);padding-top:36px}.codeblock pre{border-radius:0;padding-top:12px}.code-header{height:36px;position:absolute;inset:0 0 auto;background:#202b40;color:#c7d1e5;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font:11px var(--mono);letter-spacing:.04em}.copybtn{top:5px;right:8px;z-index:2;transition:background .2s,transform .2s}.copybtn.copied{background:#16834a;color:#fff;transform:scale(1.04)}.tok-key{color:#9caeff}.tok-string{color:#e6bc77}.tok-comment{color:#8b98ac;font-style:italic}.tok-tag{color:#8dd8ce}.tok-prop{color:#a8b8ff}.tok-number{color:#e8a4c8}
+.chip{cursor:pointer;transition:transform .18s,background .18s,border-color .18s}.chip:hover{transform:translateY(-2px);background:var(--tint);border-color:var(--cobalt)}.learn{transition:transform .2s,background .2s}.learn:active{transform:scale(.97)}.learn[aria-pressed="true"] .box{animation:checkPop .35s ease}@keyframes checkPop{50%{transform:scale(1.25) rotate(-8deg)}}
+@media(max-width:900px){.rail{display:block;position:relative;max-height:none;padding:22px 0}.rail ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px}.rail ol::before{display:none}.wrap{gap:18px}.mini-toc{top:0}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
@@ -143,6 +168,9 @@ footer{color:var(--muted);font-size:14px;padding:0 0 48px}
 <div class="wrap">
   <nav class="rail" aria-label="Topics">
     <div class="count"><span id="doneCount">0</span> of 16 learned</div>
+    <div class="progress-track"><div class="progress-fill" id="learnProgress"></div></div>
+    <div class="rail-tools"><button class="manual-search-trigger" id="openSearch"><span>⌕ Search the manual</span><kbd>Ctrl K</kbd></button></div>
+    <div class="rail-actions"><button class="filter-pill active" data-filter="all">All</button><button class="filter-pill" data-filter="todo">To Learn</button><button class="filter-pill" data-filter="done">Learned</button><button class="rail-action" id="focusToggle">Focus mode</button><button class="rail-action theme-toggle" id="themeToggle">☾ Dark</button></div>
     <ol id="route"></ol>
   </nav>
   <main id="topics"></main>
@@ -150,6 +178,8 @@ footer{color:var(--muted);font-size:14px;padding:0 0 48px}
 
 <div class="wrap"><footer style="grid-column:1/-1">Your ticks save in this browser, so they stay when you reopen the file.</footer></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="command-backdrop" id="commandBackdrop" role="dialog" aria-modal="true" aria-label="Search the manual"><div class="command-panel"><input class="command-input" id="commandInput" type="search" placeholder="Search topics, tags and subsections…" autocomplete="off"><div class="command-results" id="commandResults"></div></div></div>
+
 
 <script type="text/plain" id="md-02">
 # 1. The mental model: Routes, pages, and layouts
@@ -4144,6 +4174,49 @@ function observe(){
   document.querySelectorAll(".topic").forEach(s => io.observe(s));
 }
 render();
+</script>
+<script>
+
+/* Progressive enhancement layer: all original guide data and renderer remain untouched. */
+(function manualEnhancements(){
+ const $=(q,r=document)=>r.querySelector(q), $=(q,r=document)=>[...r.querySelectorAll(q)];
+ const root=document.documentElement, backdrop=$("#commandBackdrop"), input=$("#commandInput"), results=$("#commandResults");
+ let activeResult=0, resultItems=[], currentFilter="all";
+ const topicEls=()=>$('.topic');
+ function updateProgress(){const n=Number($('#doneCount')?.textContent||0);const fill=$('#learnProgress');if(fill)fill.style.width=(n/16*100)+'%';}
+ function applyFilter(){ $('.rail a').forEach(a=>{const done=a.classList.contains('done');a.closest('li').hidden=currentFilter==='done'?!done:currentFilter==='todo'?done:false;});$('.filter-pill').forEach(b=>b.classList.toggle('active',b.dataset.filter===currentFilter)); }
+ function enhanceTopics(){
+  topicEls().forEach((topic,i)=>{
+   if(!$('.topic-pager',topic)){const pager=document.createElement('div');pager.className='topic-pager';pager.innerHTML=(i?'<button data-goto-topic="'+(i-1)+'"><small>← Previous topic</small>'+topics[i-1].n+'</button>':'<span></span>')+(i<15?'<button data-goto-topic="'+(i+1)+'"><small>Next topic →</small>'+topics[i+1].n+'</button>':'');topic.lastElementChild.append(pager);}
+  });
+  $('.doc').forEach(doc=>{
+   const body=$('.docbody',doc);if(!body||body.dataset.enhanced)return;body.dataset.enhanced='1';
+   const headings=$('h4,h5',body);if(headings.length){const progress=document.createElement('div');progress.className='doc-progress';progress.innerHTML='<span></span>';const toc=document.createElement('nav');toc.className='mini-toc';toc.setAttribute('aria-label','In-guide contents');headings.forEach((h,i)=>{if(!h.id)h.id='sub-'+doc.dataset.k+'-'+i;const a=document.createElement('a');a.href='#'+h.id;a.textContent=(i+1)+'. '+h.textContent.trim().replace(/^\d+\.\s*/, '').slice(0,34);a.title=h.textContent.trim();toc.append(a);});body.prepend(toc);body.prepend(progress);}
+   $('.codeblock',body).forEach(block=>{const pre=$('pre',block),code=$('code',block);if(!pre||!code)return;if(!$('.code-header',block)){const label=detectLanguage(code.textContent);const head=document.createElement('div');head.className='code-header';head.textContent=label;block.prepend(head);}if(!code.dataset.highlighted){code.innerHTML=highlight(code.textContent);code.dataset.highlighted='1';}});
+   $('p',body).forEach(p=>{const t=p.textContent.trim();if(/^(important|remember|warning|caution|rule of thumb|key rule|never|avoid|do not)\b/i.test(t)||/^\*\*(important|remember|warning|caution|rule of thumb|key rule)\*\*/i.test(t)){p.classList.add('callout');if(/warning|caution|never|avoid|do not/i.test(t))p.classList.add('amber');if(!$('.callout-icon',p)){const icon=document.createElement('span');icon.className='callout-icon';icon.textContent=p.classList.contains('amber')?'⚠':'✦';p.prepend(icon);}}});
+  });
+  updateProgress();applyFilter();
+ }
+ function detectLanguage(code){const t=code.trim();if(/^(npm |pnpm |yarn |git |npx |cd |mkdir )/m.test(t))return 'BASH';if(/(^|\n)\s*(@theme|:root|\.[\w-]+\s*\{)/.test(t))return 'CSS';if(/(^|\n)\s*(import |export |interface |type |const |function |return )/.test(t)||/<[A-Z][\w.]*/.test(t))return /<\w/.test(t)?'TSX / JSX':'TYPESCRIPT';if(/(^|\n)\s*(SELECT|CREATE TABLE|ALTER TABLE|INSERT INTO)/i.test(t))return 'SQL';return 'CODE';}
+ function highlight(source){const escaped=source.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');const re=/(\/\/[^\n]*|#[^\n]*|&quot;.*?&quot;|&#39;.*?&#39;|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:const|let|var|function|return|if|else|async|await|import|from|export|default|type|interface|extends|new|throw|try|catch|true|false|null|undefined|class|public|private|readonly|as|satisfies)\b|<\/?[A-Za-z][\w.-]*|\b\d+(?:\.\d+)?\b)/g;let out='',last=0,m;while((m=re.exec(escaped))){out+=escaped.slice(last,m.index);const v=m[0];let c='';if(v.startsWith('//')||v.startsWith('#'))c='tok-comment';else if(v.startsWith('"')||v.startsWith("'"))c='tok-string';else if(v.startsWith('<'))c='tok-tag';else if(/^\d/.test(v))c='tok-number';else if(/^(const|let|var|function|return|if|else|async|await|import|from|export|default|type|interface|extends|new|throw|try|catch|true|false|null|undefined|class|public|private|readonly|as|satisfies)$/.test(v))c='tok-key';if(c)out+='<span class="'+c+'">'+v+'</span>';else out+=v;last=re.lastIndex;}return out+escaped.slice(last);}
+ function openSearch(){backdrop.classList.add('open');input.value='';renderResults('');input.focus();}
+ function closeSearch(){backdrop.classList.remove('open');}
+ function renderResults(q){const query=q.trim().toLowerCase();resultItems=[];topics.forEach((t,i)=>{if((t.n+' '+t.note+' '+t.code.join(' ')+' '+t.ideas.join(' ')).toLowerCase().includes(query))resultItems.push({title:t.n,sub:'Topic '+String(i+1).padStart(2,'0'),topic:i});const src=$('script[type="text/plain"]');src.forEach(node=>{const lines=node.textContent.split('\n');lines.forEach((line,j)=>{const clean=line.replace(/^#+\s*/, '').trim();if(clean.length>3&&(/^#{1,4}\s/.test(line)||query&&line.toLowerCase().includes(query))&&clean.toLowerCase().includes(query)&&resultItems.length<100)resultItems.push({title:clean,sub:'Topic '+(i+1)+' · subsection',topic:i,heading:clean});});});});resultItems=resultItems.slice(0,60);activeResult=0;results.innerHTML=resultItems.length?resultItems.map((r,i)=>'<button class="command-result" role="option" aria-selected="'+(i===0)+'" data-result="'+i+'"><span>⌕</span><span>'+escapeHtml(r.title)+'<small>'+escapeHtml(r.sub)+'</small></span></button>').join(''):'<div class="command-empty">No matching topics or subsections.</div>';}
+ function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function chooseResult(i){const r=resultItems[i];if(!r)return;closeSearch();const topic=topicEls()[r.topic];if(!topic)return;const docs=$('details.doc',topic);if(r.heading){for(const d of docs){const raw=$('.docbody',d)[0];if(raw&&raw.textContent.toLowerCase().includes(r.heading.toLowerCase())){d.open=true;enhanceTopics();const h=$('h4,h5',raw).find(x=>x.textContent.trim().toLowerCase()===r.heading.toLowerCase());if(h){h.scrollIntoView({behavior:'smooth',block:'start'});h.classList.add('search-hit');setTimeout(()=>h.classList.remove('search-hit'),1300);}return;}}}topic.scrollIntoView({behavior:'smooth',block:'start'});}
+ $('#openSearch')?.addEventListener('click',openSearch);input.addEventListener('input',()=>renderResults(input.value));
+ backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeSearch();});results.addEventListener('click',e=>{const b=e.target.closest('[data-result]');if(b)chooseResult(+b.dataset.result);});
+ input.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();activeResult=(activeResult+(e.key==='ArrowDown'?1:-1)+resultItems.length)%resultItems.length;$('.command-result',results).forEach((b,i)=>b.setAttribute('aria-selected',i===activeResult?'true':'false'));$('.command-result',results)[activeResult]?.scrollIntoView({block:'nearest'});}if(e.key==='Enter')chooseResult(activeResult);if(e.key==='Escape')closeSearch();});
+ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch();}else if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();openSearch();}else if(e.key==='Escape')closeSearch();});
+ $('#focusToggle')?.addEventListener('click',()=>{document.body.classList.toggle('focus-mode');$('#focusToggle').textContent=document.body.classList.contains('focus-mode')?'Exit focus':'Focus mode';});
+ const savedTheme=localStorage.getItem('manual-theme')||'light';root.dataset.theme=savedTheme;function syncTheme(){const b=$('#themeToggle');if(b)b.textContent=root.dataset.theme==='dark'?'☀ Light':'☾ Dark';}syncTheme();$('#themeToggle')?.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';localStorage.setItem('manual-theme',root.dataset.theme);syncTheme();});
+ $('.filter-pill').forEach(b=>b.addEventListener('click',()=>{currentFilter=b.dataset.filter;applyFilter();}));
+ document.addEventListener('click',e=>{const goto=e.target.closest('[data-goto-topic]');if(goto){topicEls()[+goto.dataset.gotoTopic]?.scrollIntoView({behavior:'smooth'});return;}const chip=e.target.closest('.chip');if(chip){const topic=chip.closest('.topic');const phrase=chip.textContent.trim().toLowerCase();const target=$('h4,h5',topic).find(h=>h.textContent.toLowerCase().includes(phrase));if(target){target.scrollIntoView({behavior:'smooth',block:'start'});target.classList.add('search-hit');setTimeout(()=>target.classList.remove('search-hit'),1100);}else{chip.classList.add('active');setTimeout(()=>chip.classList.remove('active'),800);}}});
+ document.addEventListener('scroll',()=>{$('.doc[open]').forEach(doc=>{const body=$('.docbody',doc),bar=$('.doc-progress span',doc);if(!body||!bar)return;const rect=body.getBoundingClientRect(),total=body.scrollHeight,view=Math.max(1,window.innerHeight-rect.top);bar.style.width=Math.max(0,Math.min(100,(view/total)*100))+'%';const heads=$('h4,h5',body),active=[...heads].reverse().find(h=>h.getBoundingClientRect().top<130);if(active){$('.mini-toc a',body).forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+active.id));}});},{passive:true});
+ const observer=new MutationObserver(()=>{enhanceTopics();});observer.observe($('#topics'),{childList:true,subtree:true});document.addEventListener('toggle',e=>{if(e.target.matches('details.doc')&&e.target.open)enhanceTopics();},true);
+ enhanceTopics();
+})();
+
 </script>
 </body>
 </html>
