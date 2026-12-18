@@ -4541,7 +4541,7 @@ const newBackendMarkdown = backendPrefix
 refs[5] = [{
   title: "Backend and APIs — Complete Reference Guide",
   file: "Next.js App Router · Supabase · PostgreSQL · Zod · Webhooks",
-  md: newBackendMarkdown.replace(/## Final mental model[\\s\\S]*$/, "## Final mental model\\n\\n- HTTP is how clients and servers communicate.\\n- Route Handlers expose HTTP endpoints.\\n- Server Actions expose server-side operations to your Next.js UI.\\n- Validation checks whether input has an acceptable shape and value.\\n- Services organize application and business operations.\\n- Supabase/PostgreSQL persist data and execute queries and functions.\\n- Webhooks receive verified event notifications from external services.\\n- Idempotency makes retries and duplicate delivery safe.\\n\\nAuthentication, authorization, sessions, cookies and RLS are covered in Topic 11.")
+  md: newBackendMarkdown.slice(0, newBackendMarkdown.indexOf("## Final mental model")) + "## Final mental model\n\n- HTTP is how clients and servers communicate.\n- Route Handlers expose HTTP endpoints.\n- Server Actions expose server-side operations to your Next.js UI.\n- Validation checks whether input has an acceptable shape and value.\n- Services organize application and business operations.\n- Supabase/PostgreSQL persist data and execute queries and functions.\n- Webhooks receive verified event notifications from external services.\n- Idempotency makes retries and duplicate delivery safe.\n\nAuthentication, authorization, sessions, cookies and RLS are covered in Topic 11."
 }];
 
 const authMarkdown = [
