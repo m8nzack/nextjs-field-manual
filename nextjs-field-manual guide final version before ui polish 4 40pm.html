@@ -3822,42 +3822,34 @@ function blockHtml(b){
 }
 const leads = {1:"A detailed reference for understanding routing, layouts, nested layouts, providers, rendering, navigation, loading, errors, and advanced routing in the Next.js App Router."};
 
-function inl(t){ return esc(t).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>"); }
+function inl(t){
+  return esc(String(t)).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/\*([^*]+)\*/g,"<em>$1</em>").replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+}
 function mdHtml(md){
-  const L = md.split("\n"); let h = "", i = 0;
+  const L = String(md ?? "").replace(/\r\n?/g,"\n").split("\n"); let h = "", i = 0;
   const cells = r => r.trim().replace(/^\||\|$/g,"").split("|").map(x => inl(x.trim()));
-  const isTbl = k => /^\|/.test(L[k] || "");
-  while (i < L.length){
-    const ln = L[i];
-    if (!ln.trim() || /^---+$/.test(ln.trim())) { i++; continue; }
-    if (ln.startsWith("```")) {
-      const buf = []; i++;
-      while (i < L.length && !L[i].startsWith("```")) buf.push(L[i++]);
-      i++;
+  const isTbl = k => /^\s*\|/.test(L[k] || "");
+  while(i < L.length){
+    const ln = L[i].trimEnd();
+    if(!ln.trim() || /^---+$/.test(ln.trim())){ i++; continue; }
+    if(/^\s*```/.test(ln)){
+      const language = ln.replace(/^\s*```/,"").trim(), buf = []; i++;
+      while(i < L.length && !/^\s*```/.test(L[i])) buf.push(L[i++]);
+      if(i < L.length) i++;
       const c = buf.join("\n");
-      h += `<div class="codeblock"><pre><code>${esc(c)}</code></pre><button class="copybtn" data-copy="${esc(c)}">Copy</button></div>`;
-      continue;
+      h += '<div class="codeblock"><pre><code' + (language ? ' class="language-' + esc(language) + '"' : '') + '>' + esc(c) + '</code></pre><button class="copybtn" data-copy="' + esc(c) + '">Copy</button></div>'; continue;
     }
-    const m = ln.match(/^(#{2,4}) (.*)/);
-    if (m) { const tag = m[1].length === 2 ? "h4" : "h5"; h += `<${tag}>${inl(m[2])}</${tag}>`; i++; continue; }
-    if (isTbl(i) && /^\|[\s:|-]+\|$/.test((L[i+1] || "").trim())) {
-      const head = cells(L[i]); i += 2; const rows = [];
-      while (isTbl(i)) rows.push(cells(L[i++]));
-      h += `<div class="tbl"><table><thead><tr>${head.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-      continue;
+    const heading = ln.match(/^(#{1,4})\s+(.*)$/);
+    if(heading){ const level=heading[1].length, tag=level===1?"h3":level===2?"h4":"h5"; h+="<"+tag+">"+inl(heading[2])+"</"+tag+">"; i++; continue; }
+    if(isTbl(i) && /^\|[\s:|-]+\|$/.test((L[i+1] || "").trim())){
+      const head=cells(L[i]); i+=2; const rows=[]; while(i<L.length && isTbl(i)) rows.push(cells(L[i++]));
+      h+='<div class="tbl"><table><thead><tr>'+head.map(x=>"<th>"+x+"</th>").join("")+"</tr></thead><tbody>"+rows.map(r=>"<tr>"+r.map(x=>"<td>"+x+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>"; continue;
     }
-    if (/^- /.test(ln)) {
-      const it = []; while (i < L.length && /^- /.test(L[i])) it.push(L[i++].slice(2));
-      h += `<ul>${it.map(x => `<li>${inl(x)}</li>`).join("")}</ul>`; continue;
-    }
-    if (/^\d+\. /.test(ln)) {
-      const it = []; while (i < L.length && /^\d+\. /.test(L[i])) it.push(L[i++].replace(/^\d+\. /,""));
-      h += `<ol>${it.map(x => `<li>${inl(x)}</li>`).join("")}</ol>`; continue;
-    }
-    const buf = [ln]; i++;
-    while (i < L.length && L[i].trim() && !/^(```|#{2,4} |\||- |\d+\. |---)/.test(L[i])) buf.push(L[i++]);
-    const t = buf.join(" ");
-    h += /^\*\*Important:\*\*/.test(t) ? `<div class="warn">${inl(t)}</div>` : `<p>${inl(t)}</p>`;
+    if(/^\s*>/.test(ln)){ const q=[]; while(i<L.length && /^\s*>/.test(L[i])) q.push(L[i++].replace(/^\s*>\s?/,"")); h+="<blockquote>"+q.map(x=>"<p>"+inl(x)+"</p>").join("")+"</blockquote>"; continue; }
+    if(/^\s*[-*] /.test(ln)){ const items=[]; while(i<L.length && /^\s*[-*] /.test(L[i])) items.push(L[i++].replace(/^\s*[-*] /,"")); h+="<ul>"+items.map(x=>"<li>"+inl(x)+"</li>").join("")+"</ul>"; continue; }
+    if(/^\s*\d+\. /.test(ln)){ const items=[]; while(i<L.length && /^\s*\d+\. /.test(L[i])) items.push(L[i++].replace(/^\s*\d+\. /,"")); h+="<ol>"+items.map(x=>"<li>"+inl(x)+"</li>").join("")+"</ol>"; continue; }
+    const buf=[ln]; i++; while(i<L.length && L[i].trim() && !/^\s*(```|#{1,4}\s|\||>|[-*] |\d+\. |---)/.test(L[i])) buf.push(L[i++].trimEnd());
+    const t=buf.join(" "); h+=/^\*\*Important:\*\*/.test(t)?'<div class="warn">'+inl(t)+"</div>":"<p>"+inl(t)+"</p>";
   }
   return h;
 }
@@ -3877,8 +3869,10 @@ newRefs[15] = splitMd(document.getElementById("md-15").textContent);
 newRefs[16] = splitMd(document.getElementById("md-16").textContent);
 
 function refsBlock(i){
-  const oldIndex = i >= 2 && i <= 14 ? i - 2 : i;
-  const docs = newRefs[i] || refs[oldIndex] || (i === 5 ? mdDocs() : null); if (!docs) return "";
+  // Topics 01–02 were added before the original guide topics, so legacy refs shift by two.
+  // The App Router guide and newly authored guides have explicit destinations.
+  const docs = newRefs[i] || (i === 5 ? mdDocs() : null) || (i >= 2 && i <= 14 ? refs[i - 2] : refs[i]);
+  if (!docs) return "";
   return `<div class="ref">` + (leads[i] ? `<p class="lead">${leads[i]}</p>` : "") + docs.map((d,j) => {
     const isMd = d.md !== undefined;
     return `<details class="doc" data-k="${i}-${j}"><summary>${isMd ? esc(d.title) : d.title}${d.file ? `<small>${d.file}</small>` : ""}</summary><div class="docbody${isMd ? " md" : ""}">${isMd ? mdHtml(d.md) : `<p class="purpose">${d.purpose}</p>${d.blocks.map(blockHtml).join("")}`}</div></details>`;
