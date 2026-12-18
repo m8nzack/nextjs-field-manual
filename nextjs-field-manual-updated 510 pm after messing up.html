@@ -4453,13 +4453,14 @@ render();
  }
  function showSearch(){const ov=$('[data-search-overlay]'),inp=$('[data-search-input]');ov.classList.add('open');inp.value='';renderSearch('');inp.focus();}
  function hideSearch(){$('[data-search-overlay]').classList.remove('open');}
+ function fuzzyScore(source,query){if(!query)return 1;const text=String(source).toLowerCase();const exact=text.indexOf(query);if(exact>=0)return 100-Math.min(exact,60);let qi=0,gaps=0,last=-1;for(let i=0;i<text.length&&qi<query.length;i++){if(text[i]===query[qi]){if(last>=0)gaps+=i-last-1;last=i;qi++;}}return qi===query.length?55-Math.min(gaps,50):0;}
  function renderSearch(q){
   const query=q.trim().toLowerCase();searchItems=[];
   topicsData.forEach((t,i)=>{
-   const topText=t.n+' '+t.note+' '+t.code.join(' ')+' '+t.ideas.join(' ');if(!query||topText.toLowerCase().includes(query))searchItems.push({topic:i,page:-1,title:t.n,sub:'Topic '+String(i+1).padStart(2,'0')});
-   const topic=topicNodes[i];$$('.subsection-page',topic).forEach((p,k)=>{const text=p.textContent||'';if(!query||text.toLowerCase().includes(query))searchItems.push({topic:i,page:k,title:p.dataset.title,sub:'Topic '+String(i+1).padStart(2,'0')+' · subsection'});});
+   const topText=t.n+' '+t.note+' '+t.code.join(' ')+' '+t.ideas.join(' '),topScore=fuzzyScore(topText,query);if(topScore)searchItems.push({topic:i,page:-1,title:t.n,sub:'Topic '+String(i+1).padStart(2,'0'),score:topScore});
+   const topic=topicNodes[i];$$('.subsection-page',topic).forEach((p,k)=>{const pageText=(p.dataset.title||'')+' '+(p.textContent||''),score=fuzzyScore(pageText,query);if(score)searchItems.push({topic:i,page:k,title:p.dataset.title,sub:'Topic '+String(i+1).padStart(2,'0')+' · subsection',score});});
   });
-  searchItems=searchItems.slice(0,80);searchIndex=0;const box=$('[data-search-results]');
+  searchItems.sort((a,b)=>b.score-a.score);searchIndex=0;const box=$('[data-search-results]');
   box.innerHTML=searchItems.length?searchItems.map((r,i)=>'<button class="search-result '+(i===0?'active':'')+'" data-search-index="'+i+'"><span>'+escapeText(r.title)+'<small>'+escapeText(r.sub)+'</small></span><span>↗</span></button>').join(''):'<div class="search-empty">No matching topics or subsections.</div>';
  }
  function chooseSearch(i){const r=searchItems[i];if(!r)return;hideSearch();openTopic(r.topic,r.page<0?0:r.page);}
