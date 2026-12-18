@@ -4492,7 +4492,7 @@ const componentArchitectureMarkdown = [
   "- If a module needs many unrelated props or flags to serve different features, split it.",
   "- Avoid circular imports and avoid one feature reaching into another feature's private folders.",
   "- Keep framework routing in app/; feature implementation can live outside it and be imported by route pages."
-].join("\n");
+].join("\n").replace(/^~~~(.*)$/gm, (_, lang) => fence + lang);
 
 const backendMarkdown = refs[5][0].md;
 const backendSections = numberedSections(backendMarkdown);
