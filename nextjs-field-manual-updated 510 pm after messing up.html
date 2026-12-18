@@ -288,6 +288,24 @@ body>.wrap,body>footer{display:none!important}body.spatial-manual-active>.hero{d
 @media(max-width:620px){#manualApp .stage{padding:16px 14px 14px;grid-template-rows:auto 1fr auto}#manualApp .brand{font-size:10px}#manualApp .brand-mark{width:29px;height:29px}#manualApp .stage-actions .quiet-btn{padding:8px 10px;font-size:11px}#manualApp .stage-center{align-content:center}#manualApp .hero-title{font-size:43px}#manualApp .hero-copy{font-size:12px;line-height:1.5}#manualApp .progress-ring{width:47px;height:47px}#manualApp .deck-wrap{height:38vh;min-height:250px;margin-top:4px}#manualApp .topic-card{width:190px;height:245px;margin:0;padding:17px;border-radius:19px}#manualApp .card-title{font-size:27px}#manualApp .card-desc{font-size:11px}#manualApp .stage-foot{flex-direction:column;align-items:center;margin-top:6px}#manualApp .reader{grid-template-columns:1fr;grid-template-rows:58px 1fr 68px}#manualApp .reader-top{padding:0 13px}#manualApp .reader-top .reader-kicker{display:none}#manualApp .reader-title{font-size:13px;max-width:45vw}#manualApp .reader-rail{display:none}#manualApp .reader-content{grid-column:1;grid-row:2;padding:14px 12px 20px}#manualApp .reader-bottom{grid-column:1;grid-row:3;padding:8px 10px}#manualApp .reader-content .subsection-page{padding:18px 15px;border-radius:16px}#manualApp .reader-content .subsection-page p,#manualApp .reader-content .subsection-page li{font-size:13px}#manualApp .reader-btn{padding:9px 11px;font-size:11px}#manualApp .sub-progress{font-size:10px}#manualApp .bottom-actions{gap:5px}}
 @media(prefers-reduced-motion:reduce){#manualApp *,#manualApp *:before,#manualApp *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
+
+/* Spatial deck layout + animated 3D orbit */
+#manualApp .stage{grid-template-rows:auto minmax(0,1fr) auto;padding:clamp(16px,2.4vh,28px) clamp(18px,5vw,76px) 18px}
+#manualApp .stage-center{min-height:0;max-height:100%;gap:clamp(14px,2.4vw,42px)}
+#manualApp .hero-title{font-size:clamp(34px,4.4vw,64px);line-height:1;max-width:520px}
+#manualApp .eyebrow{margin-bottom:14px}
+#manualApp .hero-copy{margin:14px 0 18px;line-height:1.55}
+#manualApp .progress-row{margin:0 0 18px}
+#manualApp .deck-wrap{height:clamp(270px,58vh,540px);min-height:270px;max-height:100%;overflow:hidden;contain:paint;mask-image:linear-gradient(to right,transparent 0%,black 12%,black 88%,transparent 100%);-webkit-mask-image:linear-gradient(to right,transparent 0%,black 12%,black 88%,transparent 100%)}
+#manualApp .deck{overflow:visible}
+#manualApp .topic-card{transform:translate(-50%,-50%) translate3d(var(--x,0px),var(--y,0px),var(--tz,0px)) rotateX(var(--rx,0deg)) rotateY(var(--rotate,0deg)) scale(var(--scale,1));transition:opacity .24s ease,filter .24s ease,border-color .3s,box-shadow .3s;will-change:transform,opacity,filter}
+#manualApp .card-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;overflow-wrap:normal;word-break:normal;text-wrap:balance;max-width:100%}
+#manualApp .topic-card:not(.active) .card-desc{opacity:.25}
+#manualApp .deck-auto{height:37px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:10px var(--mono);cursor:pointer;white-space:nowrap}
+#manualApp .deck-auto[aria-pressed="false"]{opacity:.65}
+#manualApp .topic-card:focus-visible{outline:2px solid var(--cobalt);outline-offset:4px}
+@media(max-height:760px){#manualApp .stage{padding-top:12px;padding-bottom:12px}#manualApp .deck-wrap{height:clamp(250px,49vh,420px);min-height:250px}#manualApp .hero-title{font-size:clamp(32px,4vw,56px)}#manualApp .eyebrow{margin-bottom:10px}#manualApp .hero-copy{font-size:14px;margin:10px 0 13px}#manualApp .progress-ring{width:50px;height:50px}#manualApp .progress-row{margin-bottom:12px}}
+@media(max-width:760px){#manualApp .stage{grid-template-rows:auto minmax(0,1fr) auto;padding:16px 16px 14px}#manualApp .stage-center{grid-template-columns:minmax(0,1fr);gap:10px;align-content:center}#manualApp .editorial{padding-left:0}#manualApp .hero-title{font-size:clamp(34px,8vw,54px)}#manualApp .hero-copy{max-width:520px;margin:10px 0 12px}#manualApp .progress-row{margin-bottom:12px}#manualApp .deck-wrap{height:clamp(250px,40vh,360px);min-height:250px}#manualApp .stage-foot{margin-top:8px}}
 </style>
 </head>
 <body>
@@ -4368,7 +4386,7 @@ render();
  const app=document.createElement('div');app.id='manualApp';
  app.innerHTML='<section class="stage" aria-label="Topic overview">'+
  '<header class="stage-head"><div class="brand"><span class="brand-mark">N</span><span>Next.js / Field Manual</span></div><div class="stage-actions"><button class="quiet-btn" data-search>⌕ Search <kbd>Ctrl K</kbd></button><button class="quiet-btn" data-theme>◐ Theme</button></div></header>'+
- '<div class="stage-center"><div class="editorial"><p class="eyebrow">A practical learning system · 16 topics</p><h1 class="hero-title">Build with <em>clarity.</em><br>Ship with confidence.</h1><p class="hero-copy">A structured field manual for planning, building, understanding and shipping modern Next.js applications.</p><div class="progress-row"><div class="progress-ring" data-ring><strong data-ring-count>0/16</strong></div><div class="progress-copy"><b data-progress-title>Start your journey</b><span data-progress-sub>16 topics · your progress is saved locally</span></div></div><button class="open-guide" data-open>Open Guide <span aria-hidden="true">↗</span></button></div><div><div class="deck-wrap" data-deck-wrap><div class="deck-glow"></div><div class="deck" data-deck></div></div><div class="deck-controls"><button class="deck-arrow" data-prev aria-label="Previous topic">←</button><div class="deck-dots" data-dots></div><button class="deck-arrow" data-next aria-label="Next topic">→</button></div></div></div>'+
+ '<div class="stage-center"><div class="editorial"><p class="eyebrow">A practical learning system · 16 topics</p><h1 class="hero-title">Build with <em>clarity.</em><br>Ship with confidence.</h1><p class="hero-copy">A structured field manual for planning, building, understanding and shipping modern Next.js applications.</p><div class="progress-row"><div class="progress-ring" data-ring><strong data-ring-count>0/16</strong></div><div class="progress-copy"><b data-progress-title>Start your journey</b><span data-progress-sub>16 topics · your progress is saved locally</span></div></div><button class="open-guide" data-open>Open Guide <span aria-hidden="true">↗</span></button></div><div><div class="deck-wrap" data-deck-wrap><div class="deck-glow"></div><div class="deck" data-deck></div></div><div class="deck-controls"><button class="deck-arrow" data-prev aria-label="Previous topic">←</button><div class="deck-dots" data-dots></div><button class="deck-arrow" data-next aria-label="Next topic">→</button><button class="deck-auto" data-auto-orbit aria-pressed="true" title="Pause automatic orbit">Ⅱ Auto</button></div></div></div>'+
  '<footer class="stage-foot"><div class="filters"><button class="filter-btn active" data-filter="all">All topics</button><button class="filter-btn" data-filter="todo">To learn</button><button class="filter-btn" data-filter="done">Learned</button></div><span>← → to explore · Enter to open · Ctrl K to search</span></footer></section>'+
  '<section class="reader" aria-label="Focused guide reader"><header class="reader-top"><div class="reader-top-left"><button class="quiet-btn" data-home>← Overview</button><div><div class="reader-kicker">FIELD MANUAL / REFERENCE</div><div class="reader-title" data-reader-title></div></div></div><div class="reader-top-right"><button class="reader-btn" data-reader-theme>◐ Theme</button><button class="reader-btn" data-focus>Focus</button><button class="reader-btn" data-mode>Paged view</button><button class="reader-btn" data-reader-search>⌕</button></div></header><aside class="reader-rail scroll-clean"><p class="rail-label">In this topic</p><nav class="sub-list" data-sub-list></nav></aside><main class="reader-content scroll-clean" data-reader-content></main><footer class="reader-bottom"><span class="sub-progress" data-sub-progress></span><div class="bottom-actions"><button class="reader-btn" data-sub-prev>← Previous</button><button class="reader-btn primary" data-sub-next>Next subsection →</button></div></footer></section>'+
  '<div class="search-overlay" data-search-overlay role="dialog" aria-modal="true" aria-label="Search topics and subsections"><div class="search-box"><input class="search-input" data-search-input placeholder="Search all topics and subsections…" autocomplete="off"><div class="search-results scroll-clean" data-search-results></div></div></div>';
@@ -4378,7 +4396,7 @@ render();
  const topicHost=document.getElementById('topics');
  const topicNodes=Array.from(topicHost.querySelectorAll(':scope > .topic'));
  const total=topicsData.length;
- let active=0,filter='all',visible=topicsData.map((_,i)=>i),pages=[],topicPages=[],pageIndex=0,full=false,searchItems=[],searchIndex=0,dragX=null,lastWheelAt=0;
+ let active=0,filter='all',visible=topicsData.map((_,i)=>i),pages=[],topicPages=[],pageIndex=0,full=false,searchItems=[],searchIndex=0,dragX=null,lastWheelAt=0,cardNodes=new Map(),deckAngle=0,targetDeckAngle=0,deckBaseAngle=0,deckAuto=true,deckInteracting=false,deckFrame=0;
  const reader=$('.reader-content'),subList=$('[data-sub-list]');
  const oldBackdrop=document.getElementById('commandBackdrop');if(oldBackdrop)oldBackdrop.remove();
  const oldWrap=Array.from(document.querySelectorAll('body>.wrap'));oldWrap.forEach(w=>{w.style.display='none';});
@@ -4387,20 +4405,38 @@ render();
  function learned(i){return Array.isArray(state.learned)&&state.learned.includes(i);}
  function setProgress(){const n=state.learned.length,pc=n/total*100;$('[data-ring]').style.setProperty('--progress',pc+'%');$('[data-ring-count]').textContent=n+'/'+total;$('[data-progress-title]').textContent=n===total?'All topics complete':n?'Keep the momentum':'Start your journey';$('[data-progress-sub]').textContent=n+' of '+total+' topics learned';}
  function allowed(i){return filter==='all'||(filter==='done'?learned(i):!learned(i));}
- function renderDeck(){
-  visible=topicsData.map((_,i)=>i).filter(allowed);
-  if(!visible.length){visible=topicsData.map((_,i)=>i);active=0;}
-  if(!visible.includes(active))active=visible[0];
-  const pos=visible.indexOf(active),deck=$('[data-deck]');deck.innerHTML='';
-  visible.forEach((idx,k)=>{
-   let d=k-pos;const len=visible.length;if(d>len/2)d-=len;if(d< -len/2)d+=len;
-   if(Math.abs(d)>3)return;
-   const card=document.createElement('button');card.type='button';card.className='topic-card'+(d===0?' active':'');card.style.setProperty('--x',(d*175)+'px');card.style.setProperty('--tz',(-Math.abs(d)*95)+'px');card.style.setProperty('--rotate',(-d*13)+'deg');card.style.setProperty('--scale',Math.max(.68,1-Math.abs(d)*.095));card.style.setProperty('--opacity',Math.max(.12,1-Math.abs(d)*.22));card.style.setProperty('--blur',Math.max(0,Math.abs(d)*.55)+'px');card.style.setProperty('--zi',10-Math.abs(d));card.setAttribute('aria-label','Select topic '+(idx+1)+': '+topicsData[idx].n);
-   card.innerHTML='<div class="card-top"><span class="card-number">TOPIC / '+String(idx+1).padStart(2,'0')+'</span><span class="card-state">'+(learned(idx)?'✓ LEARNED':'TO LEARN')+'</span></div><h2 class="card-title">'+escapeText(topicsData[idx].n)+'</h2><p class="card-desc">'+escapeText(topicsData[idx].note.replace(/<[^>]*>/g,''))+'</p><div class="card-bottom"><span>'+String(idx+1).padStart(2,'0')+' / '+String(total).padStart(2,'0')+'</span><span>↗ Select</span></div>';
-   card.addEventListener('click',()=>{active=idx;renderDeck();});card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect();card.style.setProperty('--mouse-x',(e.clientX-r.left)+'px');card.style.setProperty('--mouse-y',(e.clientY-r.top)+'px');});deck.append(card);
+ function normalizeAngle(a){while(a>Math.PI)a-=Math.PI*2;while(a< -Math.PI)a+=Math.PI*2;return a;}
+ function ensureDeckCards(){
+  const deck=$('[data-deck]');
+  topicsData.forEach((topic,idx)=>{
+   if(cardNodes.has(idx))return;
+   const card=document.createElement('button');card.type='button';card.className='topic-card';card.dataset.topicIndex=String(idx);
+   card.innerHTML='<div class="card-top"><span class="card-number"></span><span class="card-state"></span></div><h2 class="card-title"></h2><p class="card-desc"></p><div class="card-bottom"><span class="card-count"></span><span>↗ Select</span></div>';
+   card.querySelector('.card-number').textContent='TOPIC / '+String(idx+1).padStart(2,'0');card.querySelector('.card-title').textContent=topic.n;
+   card.querySelector('.card-desc').textContent=String(topic.note).replace(/<[^>]*>/g,'');card.querySelector('.card-count').textContent=String(idx+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+   card.addEventListener('click',()=>{if(idx===active){openTopic(idx,0);return;}active=idx;renderDeck();});
+   card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;card.style.setProperty('--mouse-x',mx+'px');card.style.setProperty('--mouse-y',my+'px');if(card.classList.contains('active')){const nx=(mx/r.width-.5)*2,ny=(my/r.height-.5)*2;card.style.setProperty('--cursor-rx',(-ny*7)+'deg');card.style.setProperty('--cursor-ry',(nx*7)+'deg');}});
+   card.addEventListener('pointerleave',()=>{card.style.setProperty('--cursor-rx','0deg');card.style.setProperty('--cursor-ry','0deg');});
+   cardNodes.set(idx,card);deck.append(card);
   });
-  const dots=$('[data-dots]');dots.innerHTML=visible.map(i=>'<i class="'+(i===active?'active':'')+'"></i>').join('');
-  setProgress();
+ }
+ function paintDeck(time){
+  const wrap=$('[data-deck-wrap]'),w=wrap.clientWidth||600,radiusX=Math.max(120,Math.min(w*.39,390)),radiusZ=Math.max(110,Math.min(w*.24,245)),arcDip=Math.max(10,Math.min(w*.035,30));
+  const step=Math.min(.58,(Math.PI*1.7)/Math.max(visible.length,3)),drift=deckAuto&&!deckInteracting?Math.sin(time*.00016)*.045:0;
+  targetDeckAngle=deckBaseAngle+drift;deckAngle+=(targetDeckAngle-deckAngle)*.085;if(Math.abs(targetDeckAngle-deckAngle)<.0005)deckAngle=targetDeckAngle;
+  topicsData.forEach((topic,idx)=>{
+   const card=cardNodes.get(idx);if(!card)return;const slot=visible.indexOf(idx);if(slot<0){card.style.display='none';card.tabIndex=-1;return;}
+   const angle=normalizeAngle(slot*step+deckAngle),depth=Math.cos(angle),side=Math.abs(angle);if(side>1.92){card.style.display='none';card.tabIndex=-1;return;}card.style.display='flex';card.tabIndex=0;
+   const x=Math.sin(angle)*radiusX,z=(depth-1)*radiusZ,y=(1-depth)*arcDip+Math.sin(time*.00115+idx*1.17)*5,scale=.78+((depth+1)/2)*.22,opacity=.16+((depth+1)/2)*.84,blur=Math.max(0,(1-depth)*1.05);
+   card.style.setProperty('--x',x.toFixed(2)+'px');card.style.setProperty('--y',y.toFixed(2)+'px');card.style.setProperty('--tz',z.toFixed(2)+'px');card.style.setProperty('--rotate',(-Math.sin(angle)*28)+'deg');card.style.setProperty('--scale',scale.toFixed(3));card.style.setProperty('--opacity',opacity.toFixed(3));card.style.setProperty('--blur',blur.toFixed(2)+'px');card.style.setProperty('--zi',String(Math.round(20+depth*10)));card.style.setProperty('--rx','var(--cursor-rx,0deg)');
+  });
+  deckFrame=requestAnimationFrame(paintDeck);
+ }
+ function renderDeck(){
+  visible=topicsData.map((_,i)=>i).filter(allowed);if(!visible.length){visible=topicsData.map((_,i)=>i);active=0;}if(!visible.includes(active))active=visible[0];
+  ensureDeckCards();const pos=visible.indexOf(active),step=Math.min(.58,(Math.PI*1.7)/Math.max(visible.length,3));deckBaseAngle=-pos*step;if(!deckFrame){deckAngle=deckBaseAngle;targetDeckAngle=deckBaseAngle;}
+  visible.forEach(idx=>{const card=cardNodes.get(idx);if(!card)return;const isActive=idx===active;card.classList.toggle('active',isActive);card.setAttribute('aria-label',(isActive?'Open topic ':'Select topic ')+(idx+1)+': '+topicsData[idx].n);card.querySelector('.card-state').textContent=learned(idx)?'✓ LEARNED':'TO LEARN';card.setAttribute('aria-pressed',isActive?'true':'false');});
+  $('[data-dots]').innerHTML=visible.map(i=>'<i class="'+(i===active?'active':'')+'"></i>').join('');setProgress();if(!deckFrame)deckFrame=requestAnimationFrame(paintDeck);
  }
  function escapeText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  function stepTopic(dir){if(!visible.length)return;const p=visible.indexOf(active);active=visible[(p+dir+visible.length)%visible.length];renderDeck();}
@@ -4488,9 +4524,14 @@ render();
   else if(!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){if(e.key==='ArrowLeft')setPage(pageIndex-1);if(e.key==='ArrowRight')setPage(pageIndex+1);}
  });
  const deckWrap=$('[data-deck-wrap]');
- deckWrap.addEventListener('pointerdown',e=>{dragX=e.clientX;});
+ const autoOrbitButton=$('[data-auto-orbit]');
+ function syncAutoOrbit(){autoOrbitButton.setAttribute('aria-pressed',deckAuto?'true':'false');autoOrbitButton.textContent=deckAuto?'Ⅱ Auto':'▶ Auto';autoOrbitButton.title=deckAuto?'Pause automatic orbit':'Resume automatic orbit';}
+ autoOrbitButton.addEventListener('click',()=>{deckAuto=!deckAuto;syncAutoOrbit();});
+ deckWrap.addEventListener('pointerenter',()=>{deckInteracting=true;});deckWrap.addEventListener('pointerleave',()=>{deckInteracting=false;});
+ deckWrap.addEventListener('focusin',()=>{deckInteracting=true;});deckWrap.addEventListener('focusout',e=>{if(!deckWrap.contains(e.relatedTarget))deckInteracting=false;});
+ deckWrap.addEventListener('pointerdown',e=>{dragX=e.clientX;deckInteracting=true;});
  deckWrap.addEventListener('pointerup',e=>{if(dragX===null)return;const dx=e.clientX-dragX;dragX=null;if(Math.abs(dx)>35)stepTopic(dx<0?1:-1);});
- deckWrap.addEventListener('pointercancel',()=>dragX=null);
+ deckWrap.addEventListener('pointercancel',()=>{dragX=null;deckInteracting=false;});
  deckWrap.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>8||Math.abs(e.deltaY)>30){const now=Date.now();if(now-lastWheelAt<200)return;lastWheelAt=now;stepTopic((e.deltaX||e.deltaY)>0?1:-1);}}, {passive:true});
  document.addEventListener('click',e=>{
   const learn=e.target.closest('[data-learn]');if(learn&&app.contains(learn)){e.preventDefault();e.stopImmediatePropagation();toggleLearn(Number(learn.dataset.learn));return;}
