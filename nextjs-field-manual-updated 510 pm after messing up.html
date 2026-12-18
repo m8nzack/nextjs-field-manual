@@ -4360,53 +4360,349 @@ function splitMd(src){
   });
   return docs.map(d => ({title:d.title, file:"", md:d.lines.join("\n")}));
 }
-const layoutSourceDocs = splitMd(document.getElementById("md-02").textContent);
-const serverClientDocs = layoutSourceDocs.filter(d => /^(8|9)\./.test(d.title));
-function pairGuideDocs(docs) {
-  const paired = [];
-  for (let i = 0; i < docs.length; i += 2) {
-    const first = docs[i], second = docs[i + 1];
-    paired.push(second
-      ? { title: first.title + " / " + second.title, file: "", md: first.md + "\n\n## " + second.title + "\n\n" + second.md }
-      : first);
-  }
-  return paired;
-}
-const layoutOnlyDocs = [
-  ...pairGuideDocs(layoutSourceDocs.filter(d => /^[1-7]\./.test(d.title))),
-  ...pairGuideDocs(layoutSourceDocs.filter(d => /^(1[0-9]|2[0-5])\./.test(d.title)))
-];
-const testingGuide = splitMd(document.getElementById("md-15").textContent);
-const workflowGuide = splitMd(document.getElementById("md-16").textContent);
 
-/* Exact zero-based topic -> guide mapping. Keep each source guide intact. */
+function numberedSections(md) {
+  const re = /^## (\d+)\. ([^\n]+)\n/gm;
+  const matches = [...md.matchAll(re)];
+  return matches.map((m, i) => ({
+    number: Number(m[1]),
+    title: m[2],
+    text: md.slice(m.index, i + 1 < matches.length ? matches[i + 1].index : md.length)
+  }));
+}
+function replaceNumberedSection(md, number, replacement) {
+  const parts = numberedSections(md);
+  const target = parts.find(p => p.number === number);
+  if (!target) throw new Error("Could not find section " + number);
+  const at = md.indexOf(target.text);
+  return md.slice(0, at) + replacement + md.slice(at + target.text.length);
+}
+function renumberGuideDocs(docs) {
+  return docs.map((doc, i) => ({
+    ...doc,
+    title: String(i + 1) + ". " + doc.title.replace(/^\d+\.\s*/, "")
+  }));
+}
+function replaceRawSection(source, heading, nextHeading, replacement) {
+  const start = source.indexOf(heading);
+  const end = source.indexOf(nextHeading, start + heading.length);
+  if (start < 0 || end < 0) throw new Error("Could not locate raw section: " + heading);
+  return source.slice(0, start) + replacement + "\n\n" + source.slice(end);
+}
+
+/* Re-home the source material before building the chapter map. */
+const originalPlan = refs[0][0].md;
+const planSection10 = numberedSections(originalPlan).find(p => p.number === 10);
+if (!planSection10) throw new Error("Planning section 10 was not found");
+const fence = String.fromCharCode(96).repeat(3);
+const featureTreeMatch = planSection10.text.match(new RegExp(fence + "text\\n([\\s\\S]*?)" + fence));
+const featureTree = featureTreeMatch ? featureTreeMatch[1].trimEnd() :
+  "src/\n  app/\n  components/\n  features/\n  lib/\n  stores/\n  types/";
+
+const projectStructureMarkdown = [
+  "# Project structure — canonical reference",
+  "",
+  "## 1. The framework-owned folder: app/",
+  "",
+  "Next.js reads the App Router from app/ (or src/app/). Route folders and special files such as page.tsx, layout.tsx, loading.tsx, error.tsx and route.ts have framework-defined meaning. A page.tsx makes a route reachable; a layout.tsx supplies shared structure around its child routes.",
+  "",
+  "~~~text",
+  "src/app/",
+  "├── layout.tsx",
+  "├── page.tsx",
+  "└── movies/",
+  "    └── page.tsx",
+  "~~~",
+  "",
+  "## 2. Common project-level folders",
+  "",
+  "| Folder | Responsibility |",
+  "|---|---|",
+  "| app/ | Routes, pages, layouts, loading and error boundaries, and Route Handlers. |",
+  "| components/ | Reusable interface components shared across pages or features. |",
+  "| hooks/ | Reusable React logic packaged as custom hooks. |",
+  "| lib/ | General utilities, shared infrastructure and library setup. |",
+  "| services/ | Communication with APIs, databases and external services. |",
+  "| stores/ | Shared client-side application state, using Zustand in this project. |",
+  "| types/ | TypeScript types and interfaces shared across the application. |",
+  "",
+  "## 3. Example top-level structure",
+  "",
+  "~~~text",
+  "src/",
+  "  app/",
+  "  components/",
+  "  hooks/",
+  "  lib/",
+  "  services/",
+  "  stores/",
+  "  types/",
+  "~~~",
+  "",
+  "## 4. What is required and what is convention?",
+  "",
+  "The App Router folder and its special file conventions are understood by Next.js. Most other folders are organizational conventions, not mandatory framework folders. You do not need to create every folder in every project; add one when it gives a real responsibility a clear home.",
+  "",
+  "Keep application-wide shared code in the shared folders. When code belongs to one product feature, group it inside that feature instead; Topic 05 covers feature-folder boundaries and cohesion."
+].join("\n");
+
+const componentArchitectureMarkdown = [
+  "# Component architecture and feature boundaries",
+  "",
+  "## 1. Group code around a feature",
+  "",
+  "A feature folder keeps the pieces that change together close together. Components, hooks, services, schemas and types that exist for bookings should normally live with bookings rather than being scattered across unrelated global folders.",
+  "",
+  "~~~text",
+  featureTree,
+  "~~~",
+  "",
+  "This is a possible growing structure, not a Next.js requirement. Start smaller when the application is small; introduce feature folders when a feature has enough related code to benefit from its own boundary.",
+  "",
+  "## 2. What belongs inside a feature?",
+  "",
+  "| Area | Responsibility |",
+  "|---|---|",
+  "| components/ | UI specific to this feature, such as BookingCard or ApproveBookingButton. |",
+  "| hooks/ | Feature-specific reusable React behavior. |",
+  "| services/ | Feature operations and communication with the backend. |",
+  "| schemas/ | Feature input and validation schemas. |",
+  "| types/ | Types used only by this feature. |",
+  "",
+  "Keep truly shared primitives in components/ui or another shared location. Do not move a component into a global folder merely because it is technically reusable once.",
+  "",
+  "## 3. High cohesion and low coupling",
+  "",
+  "**High cohesion** means the files inside a module contribute to one clear responsibility. A booking feature should contain the pieces needed to implement booking behavior.",
+  "",
+  "**Low coupling** means features depend on as little of one another's internal implementation as practical. A venue page should use a public booking operation or component contract, not reach deep into private booking internals.",
+  "",
+  "The goal is not zero dependencies. It is deliberate dependencies with clear contracts and ownership.",
+  "",
+  "## 4. Shared components versus feature components",
+  "",
+  "Use a shared component when multiple places need the same responsibility and behavior. Keep a feature component local when it understands feature-specific data, permissions, mutations or workflows.",
+  "",
+  "Do not force clearly different product-card types into one generic component just to remove a few repeated lines. If two cards have different responsibilities, data contracts or interactions, separate components are often clearer. Extract only the genuinely shared visual or behavioral primitive.",
+  "",
+  "## 5. A practical boundary test",
+  "",
+  "- If a file changes because one feature changes, keep it near that feature.",
+  "- If several features use the same stable primitive, move it to shared UI.",
+  "- If a module needs many unrelated props or flags to serve different features, split it.",
+  "- Avoid circular imports and avoid one feature reaching into another feature's private folders.",
+  "- Keep framework routing in app/; feature implementation can live outside it and be imported by route pages."
+].join("\n");
+
+const backendMarkdown = refs[5][0].md;
+const backendSections = numberedSections(backendMarkdown);
+const backendPrefix = backendMarkdown.slice(0, backendMarkdown.indexOf(backendSections[0].text));
+const section5 = backendSections.find(p => p.number === 5);
+if (!section5) throw new Error("Backend headers/cookies section was not found");
+const cookieStart = section5.text.indexOf("### Cookies: what they are");
+if (cookieStart < 0) throw new Error("Cookie subsection was not found");
+let headerMaterial = section5.text.slice(section5.text.indexOf("### Headers"), cookieStart);
+let cookieMaterial = section5.text.slice(cookieStart);
+headerMaterial = headerMaterial
+  .replace(/^-.*Authorization.*\n/m, "")
+  .replace(/^-.*Cookie.*\n/m, "")
+  .replace(/^-.*Set-Cookie.*\n/m, "")
+  .replace(/Read a header with request\.headers\.get\("content-type"\)\.[^\n]*/, "Read a header with request.headers.get(\"content-type\") and validate the value before relying on it.");
+cookieMaterial = cookieMaterial.replace(/\n### Cookie policy and consent[\s\S]*$/, "");
+
+const authSections = backendSections.filter(p => p.number >= 6 && p.number <= 25);
+if (authSections.length !== 20) throw new Error("Expected 20 authentication sections; found " + authSections.length);
+const authMarkdownSections = authSections.map((part, i) => {
+  let section = part.text;
+  if (part.number === 13) {
+    const start = section.indexOf("\nExample environment variables:");
+    const end = section.indexOf("\nA publishable key can be used", start);
+    if (start >= 0 && end > start) {
+      section = section.slice(0, start) +
+        "\nEnvironment-variable naming and browser-exposure rules are covered in Topic 13. This section focuses on the privilege distinction between a publishable key and a secret key.\n" +
+        section.slice(end);
+    }
+  }
+  return section.replace(/^## \d+\./m, "## " + (i + 1) + ".");
+});
+const backendKeep = backendSections.filter(p =>
+  (p.number >= 1 && p.number <= 4) || (p.number >= 26 && p.number <= 32)
+);
+if (backendKeep.length !== 11) throw new Error("Expected 11 backend sections; found " + backendKeep.length);
+const backendOutput = backendKeep.map((part, i) => {
+  let section = part.text;
+  if (part.number === 4) section += "\n\n" + headerMaterial.trim();
+  return section.replace(/^## \d+\./m, "## " + (i + 1) + ".");
+});
+const newBackendMarkdown = backendPrefix
+  .replace("# Topic 06 — Backend & API Routes: Complete Reference Guide", "# Topic 08 — Backend and APIs: Complete Reference Guide")
+  .replace("This guide preserves the full sequence of the 32 lessons. It is deliberately detailed: backend security is not a topic to compress into slogans.", "This guide focuses on backend and API architecture: HTTP, Route Handlers, request data, database operations, validation, CRUD, errors, Server Actions and webhooks.")
+  + backendOutput.join("\n");
+refs[5] = [{
+  title: "Backend and APIs — Complete Reference Guide",
+  file: "Next.js App Router · Supabase · PostgreSQL · Zod · Webhooks",
+  md: newBackendMarkdown
+}];
+
+const authMarkdown = [
+  "# Topic 11 — Authentication and Security: Complete Reference Guide",
+  "",
+  "Authentication establishes identity; authorization decides what that identity may do. Protect the server operation and the underlying data, not merely the visible page or button.",
+  "",
+  "Authorization headers may carry bearer credentials. Treat their values as untrusted until the credential has been verified.",
+  "",
+  "### Session cookies and browser storage",
+  "",
+  cookieMaterial.trim(),
+  "",
+  authMarkdownSections.join("\n")
+].join("\n");
+const securityHeadersGuide = (refs[10] || []).find(d => d.title === "Security headers");
+if (!securityHeadersGuide) throw new Error("Security headers guide was not found in next.config.ts references");
+const nextConfigGuide = (refs[10] || []).find(d => d.title === "Next.js configuration");
+if (!nextConfigGuide) throw new Error("Next.js configuration guide was not found");
+const headerOption = (nextConfigGuide.blocks || []).find(b => b.table);
+const headerRow = headerOption && headerOption.table.rows.find(row => String(row[0]).includes("headers"));
+if (headerRow) headerRow[1] = "Security headers are covered in Topic 11; see the Security headers guide.";
+refs[10] = [nextConfigGuide];
+const authGuideDocs = [
+  { title: "Authentication and security — Complete Reference Guide", file: "Supabase Auth · Sessions · Authorization · RLS", md: authMarkdown },
+  securityHeadersGuide
+];
+
+const planWithoutFolderTree = replaceNumberedSection(
+  originalPlan,
+  10,
+  "## 10. Establish project structure and conventions\n\nChoose a simple, consistent folder convention for the project. The canonical folder responsibilities and baseline directory tree are in Topic 03 (Project structure); feature-specific grouping is covered in Topic 05 (Components and architecture). Planning should decide which conventions the project needs, not repeat the full directory tree."
+);
+let planClean = planWithoutFolderTree.replace(
+  "These TypeScript types help developers agree, but runtime validation must still check untrusted input. Document error cases too:",
+  "These TypeScript types help developers agree on field names and data shapes. Document error cases too:"
+);
+refs[0][0].md = planClean;
+refs[2] = [{
+  title: "Project structure — Canonical Folder Guide",
+  file: "src/app/ · components/ · hooks/ · lib/ · services/ · stores/ · types/",
+  md: projectStructureMarkdown
+}];
+refs[4] = [{
+  title: "Component architecture and feature boundaries",
+  file: "src/features/ · high cohesion · low coupling",
+  md: componentArchitectureMarkdown
+}];
+
+const stateMarkdown = refs[6][0].md;
+const stateSections = numberedSections(stateMarkdown);
+if (!stateSections.find(p => p.number === 11)) throw new Error("State management section 11 was not found");
+refs[6][0].md = replaceNumberedSection(
+  stateMarkdown,
+  11,
+  "## 11. Forms and state\n\nForm values, touched/dirty flags and submission state belong to the form instance that owns the interaction, not a global Zustand store. Keep temporary input state local; use Zustand only when genuinely shared UI state is needed across distant components. Server records belong in TanStack Query, not duplicated in a Zustand store."
+);
+
+const assetsMarkdown = refs[1][0].md;
+const assetSections = numberedSections(assetsMarkdown);
+const remoteSection = assetSections.find(p => p.number === 12);
+if (remoteSection) {
+  const codeFencePattern = new RegExp(fence + "[\\s\\S]*?" + fence);
+  const trimmedRemote = remoteSection.text.replace(codeFencePattern, "Configure the allowed host and path in next.config.ts. The configuration shape and options are covered in Topic 13; keep the allowlist narrow and use the actual trusted host.");
+  refs[1][0].md = replaceNumberedSection(assetsMarkdown, 12, trimmedRemote);
+}
+
+const md02Element = document.getElementById("md-02");
+if (!md02Element) throw new Error("md-02 source block was not found");
+let md02 = md02Element.textContent;
+md02 = replaceRawSection(
+  md02,
+  "# 23. Practical application structure",
+  "\n# 24. Quick decision reference",
+  "# 23. Practical application structure\n\nFor the canonical folder responsibilities and baseline directory tree, see Topic 03 (Project structure). For feature-folder grouping, see Topic 05 (Components and architecture). This chapter focuses on App Router routing, layouts, loading, navigation and rendering conventions rather than repeating the project-wide directory tree."
+);
+md02Element.textContent = md02;
+
+const md16Element = document.getElementById("md-16");
+if (!md16Element) throw new Error("md-16 source block was not found");
+let md16 = md16Element.textContent;
+md16 = replaceRawSection(
+  md16,
+  "## 16. Production environment variables",
+  "\n## 17. Database migrations and release order",
+  "## 16. Production environment variables\n\nConfigure deployment variables in the hosting provider's dashboard or deployment environment. Keep development, preview and production values separate where appropriate, especially for database, payment, email and analytics services.\n\nDistinguish build-time values from runtime values. A build-time value is read while the application is built; changing it requires a new build and deployment. A runtime value is supplied to the running server by the host and can be changed without rebuilding only when the hosting platform supports that model. Check the provider's behavior rather than assuming every variable is runtime-configurable.\n\nKeep production secrets in the host's protected environment settings, never in source control or build logs. For the meaning of NEXT_PUBLIC_ and browser exposure, see Topic 13."
+);
+md16Element.textContent = md16;
+const privacyStart = md16.indexOf("## 30. Cookies, consent and privacy");
+const privacyEnd = md16.indexOf("## 31.", privacyStart);
+const md16Privacy = privacyStart >= 0 && privacyEnd > privacyStart ? md16.slice(privacyStart, privacyEnd) : "";
+if (!md16Privacy || !/Kenya|Data Protection Act/i.test(md16Privacy)) {
+  throw new Error("Topic 16 cookie consent/privacy section did not retain the Kenya privacy reference");
+}
+
+topics[7].note = "Build backend operations with HTTP, Route Handlers, Supabase, database functions, Zod validation, CRUD, error handling, Server Actions and verified webhooks.";
+topics[10].note = "Authenticate users, manage sessions and security cookies, enforce authorization with ownership checks and RLS, and apply security headers.";
+topics[10].ideas = ["Supabase Auth lifecycle", "Sessions and secure cookies", "Authorization and IDOR", "RLS and multi-tenancy", "Security headers"];
+topics[13].note = "Configure metadata, Open Graph, JSON-LD structured data, sitemaps, robots.txt, canonical URLs and Google Search Console.";
+
+const layoutSourceDocs = splitMd(md02Element.textContent);
+const docNumber = d => Number((d.title.match(/^(\d+)\./) || [])[1] || 0);
+const layoutRawDocs = layoutSourceDocs.filter(d => {
+  const n = docNumber(d);
+  return (n >= 1 && n <= 7) || n === 10 || n === 11 || n === 13 || (n >= 15 && n <= 25);
+});
+const serverClientDocs = renumberGuideDocs(layoutSourceDocs.filter(d => docNumber(d) === 8 || docNumber(d) === 9));
+const dataFetchingDocs = renumberGuideDocs(layoutSourceDocs.filter(d => docNumber(d) === 12 || docNumber(d) === 14));
+const layoutOnlyDocs = pairGuideDocs(renumberGuideDocs(layoutRawDocs));
+
+if (dataFetchingDocs.length !== 2) throw new Error("Expected the two moved data-fetching sections");
+const parallelDoc = dataFetchingDocs[1];
+if (!parallelDoc.md.includes("useSuspenseQueries")) {
+  parallelDoc.md += "\n\n## Multiple suspense queries with useSuspenseQueries\n\nWhen a component needs several independent queries that should suspend together, use useSuspenseQueries rather than calling multiple useSuspenseQuery hooks one after another. The queries can begin together and the component receives the results in the same order as the query definitions.\n\n~~~tsx\nconst results = useSuspenseQueries({\n  queries: [\n    { queryKey: [\"user\", userId], queryFn: () => getUser(userId) },\n    { queryKey: [\"projects\", userId], queryFn: () => getProjects(userId) },\n  ],\n});\n\nconst [user, projects] = results;\n~~~";
+}
+if (!parallelDoc.md.includes("Promise.all")) {
+  parallelDoc.md += "\n\n## Parallel server requests with Promise.all\n\nFor independent server-side requests in an async Server Component or server function, start them together with Promise.all. Await sequentially only when the second request genuinely depends on the first result.\n\n~~~ts\nconst [user, projects] = await Promise.all([\n  getUser(userId),\n  getProjects(userId),\n]);\n~~~";
+}
+
+const testingGuide = splitMd(document.getElementById("md-15").textContent);
+const workflowGuide = splitMd(md16Element.textContent);
+const configurationGuide = [...(refs[9] || []), nextConfigGuide];
+const seoGuideDocs = refs[11] || [];
+
 const topicGuideMap = [
-  refs[0] || [],                                      // 0  Project planning and architecture
-  refs[1] || [],                                      // 1  Assets and static files
-  refs[2] || [],                                      // 2  Project structure
-  layoutOnlyDocs,                                     // 3  Layouts and pages (#md-02, excluding sections 8-9)
-  refs[4] || [],                                      // 4  Components and architecture
-  serverClientDocs,                                   // 5  Server vs Client Components (#md-02 sections 8-9)
-  refs[6] || [],                                      // 6  Data fetching
-  refs[7] || [],                                      // 7  Backend and APIs
-  refs[8] || [],                                      // 8  State management
-  refs[9] || [],                                      // 9  Forms and validation
-  [],                                                 // 10 Authentication and security (overview/notes)
-  stylingGuide || [],                                 // 11 Styling and UI libraries (preserved original refs[9])
-  [...(refs[11] || []), ...(refs[12] || [])],         // 12 Configuration and environment
-  refs[13] || [],                                     // 13 SEO and checklist
-  testingGuide,                                       // 14 Testing (#md-15)
-  workflowGuide                                      // 15 Git, deployment and analytics (#md-16)
+  refs[0] || [],
+  refs[1] || [],
+  refs[2] || [],
+  layoutOnlyDocs,
+  refs[4] || [],
+  serverClientDocs,
+  dataFetchingDocs,
+  refs[5] || [],
+  refs[6] || [],
+  refs[7] || [],
+  authGuideDocs,
+  stylingGuide || [],
+  configurationGuide,
+  seoGuideDocs,
+  testingGuide,
+  workflowGuide
 ];
 
 function refsBlock(i) {
   const docs = topicGuideMap[i] || [];
-  if (!docs.length) return "";
-  return "<div class=\"ref\">" + (leads[i] ? "<p class=\"lead\">" + leads[i] + "</p>" : "") + docs.map((d, j) => {
+  if (!docs.length && i !== 13) return "";
+  const renderedDocs = docs.map((d, j) => {
     const isMd = d.md !== undefined;
-    return "<details class=\"doc\" data-k=\"" + i + "-" + j + "\"><summary>" + (isMd ? esc(d.title) : d.title) + (d.file ? "<small>" + d.file + "</small>" : "") + "</summary><div class=\"docbody" + (isMd ? " md" : "") + "\">" + (isMd ? mdHtml(d.md) : "<p class=\"purpose\">" + d.purpose + "</p>" + d.blocks.map(blockHtml).join("")) + "</div></details>";
-  }).join("") + "</div>";
+    return "<details class=\"doc\" data-k=\"" + i + "-" + j + "\"><summary>" +
+      (isMd ? esc(d.title) : d.title) +
+      (d.file ? "<small>" + d.file + "</small>" : "") +
+      "</summary><div class=\"docbody" + (isMd ? " md" : "") + "\">" +
+      (isMd ? mdHtml(d.md) : "<p class=\"purpose\">" + d.purpose + "</p>" + d.blocks.map(blockHtml).join("")) +
+      "</div></details>";
+  }).join("");
+  const checklist = i === 13
+    ? "<details class=\"doc\" data-k=\"13-seo\"><summary>SEO checklist</summary><div class=\"docbody\">" + seoBlock() + "</div></details>"
+    : "";
+  return "<div class=\"ref\">" + (leads[i] ? "<p class=\"lead\">" + leads[i] + "</p>" : "") + renderedDocs + checklist + "</div>";
 }
+
 
 const seoItems = [
  {k:"meta",  t:"Metadata", c:"metadata export"},
@@ -4454,7 +4750,6 @@ function render(){
           ${t.code.map(c => `<button class="chip" data-copy="${esc(c)}" title="Copy">${esc(c)}</button>`).join("")}
           ${t.ideas.map(c => `<span class="chip">${c}</span>`).join("")}
         </div>
-        ${t.seo ? seoBlock() : ""}
         ${refsBlock(i)}
         <button class="save-guide" data-save="${i}" aria-pressed="${state.saved.includes(i)}"><span class="box">${state.saved.includes(i)?"★":""}</span>${state.saved.includes(i)?"★ Saved":"☆ Save guide"}</button>
       </div>
