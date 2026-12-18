@@ -394,6 +394,36 @@ body>.wrap,body>footer{display:none!important}body.spatial-manual-active>.hero{d
 #manualApp .reader-save[aria-pressed="true"]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
 #manualApp .reader-content .topic .save-guide{margin-top:26px}
 
+
+/* Refined code-copy control: compact, quiet, and aligned with the code header. */
+#manualApp .codeblock .copybtn,
+.codeblock .copybtn{
+  position:absolute!important;top:6px!important;right:8px!important;z-index:3;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-width:62px;height:24px;padding:0 9px!important;
+  border:1px solid rgba(203,213,225,.2)!important;border-radius:6px!important;
+  background:#263244!important;color:#DCE5F2!important;
+  font:600 10.5px/1 var(--body)!important;letter-spacing:.015em;
+  box-shadow:0 1px 2px rgba(0,0,0,.22);transform:none!important;
+  transition:background .16s ease,border-color .16s ease,color .16s ease;
+}
+#manualApp .codeblock .copybtn::before,
+.codeblock .copybtn::before{content:"⧉";font-size:12px;line-height:1;color:#AFC0D8}
+#manualApp .codeblock .copybtn:hover,
+.codeblock .copybtn:hover{
+  background:#35445B!important;border-color:rgba(174,192,216,.42)!important;
+  color:#fff!important;transform:translateY(-1px)!important;
+}
+#manualApp .codeblock .copybtn:focus-visible,
+.codeblock .copybtn:focus-visible{outline:2px solid #91A8FF;outline-offset:2px}
+#manualApp .codeblock .copybtn.copied,
+.codeblock .copybtn.copied{
+  background:#155B3C!important;border-color:#27875D!important;color:#E7FFF2!important;
+  transform:none!important;
+}
+#manualApp .codeblock .copybtn.copied::before,
+.codeblock .copybtn.copied::before{content:"✓";color:#A8F0C8}
+
 /* Code blocks are deliberately dark in either page theme. */
 .codeblock{background:#0D1117!important;border:1px solid rgba(255,255,255,.1)!important;color:#E6E9F2!important}
 .codeblock pre{background:#0D1117!important;color:#E6E9F2!important}
