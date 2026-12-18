@@ -4580,6 +4580,10 @@ let planClean = planWithoutFolderTree.replace(
   "These TypeScript types help developers agree on field names and data shapes. Document error cases too:"
 );
 refs[0][0].md = planClean;
+refs[0][0].md = refs[0][0].md.replace("TypeScript types alone do not validate network input.", "");
+const tick = String.fromCharCode(96);
+const oldConfigIntro = "Basic " + tick + "next.config.ts" + tick + " settings such as rewrites, headers and typed routes were covered earlier, so they are not repeated here.";
+refs[9][0].md = refs[9][0].md.replace(oldConfigIntro, "The next.config.ts options guide in this chapter covers framework-level settings; this guide focuses on environment variables, public values and secrets.");
 refs[2] = [{
   title: "Project structure — Canonical Folder Guide",
   file: "src/app/ · components/ · hooks/ · lib/ · services/ · stores/ · types/",
